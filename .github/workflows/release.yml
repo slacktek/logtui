@@ -19,10 +19,7 @@ jobs:
       matrix:
         include:
           - { os: ubuntu-latest,    target: x86_64-unknown-linux-musl }
-          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl }
-          - { os: macos-15-intel,   target: x86_64-apple-darwin }
           - { os: macos-latest,     target: aarch64-apple-darwin }
-          - { os: windows-latest,   target: x86_64-pc-windows-msvc }
     steps:
       - uses: actions/checkout@v4
       - name: Install Rust
@@ -36,24 +33,11 @@ jobs:
       - name: Test
         run: cargo test --locked
       - name: Build and pack
-        shell: bash
-        run: |
-          if [ "$RUNNER_OS" = Windows ]; then
-            cargo build --release --locked --target ${{ matrix.target }}
-            v=$(cargo pkgid | sed 's/.*[#@]//')
-            p=logtui-$v-${{ matrix.target }}
-            mkdir -p dist/$p
-            cp README.md LICENSE THIRD-PARTY-NOTICES.txt target/${{ matrix.target }}/release/logtui.exe dist/$p/
-            (cd dist && 7z a -tzip $p.zip $p > /dev/null && rm -r $p)
-          else
-            bash scripts/release.sh ${{ matrix.target }}
-          fi
+        run: bash scripts/release.sh ${{ matrix.target }}
       - uses: actions/upload-artifact@v4
         with:
           name: logtui-${{ matrix.target }}
-          path: |
-            dist/*.tar.gz
-            dist/*.zip
+          path: dist/*.tar.gz
 
   publish:
     if: startsWith(github.ref, 'refs/tags/v')

@@ -8,10 +8,8 @@
 
 - Rust 1.100 or later. The crate uses edition 2024. `Cargo.toml` sets `rust-version = "1.100"`, and older compilers refuse to build it.
 - Linux is the tested platform. The tests and manual checks ran on Linux only.
-- macOS and Windows build (type-checked for `aarch64-apple-darwin` and `x86_64-pc-windows-msvc`), but nobody has run `logtui` on them yet. Known differences on Windows:
-  - `logtui` cannot detect log rotation. It still handles truncation.
-  - `--system` and `S` scan `/var/log`, which does not exist on Windows.
-  - `~` in the file browser and in the config file needs the `HOME` variable.
+- macOS builds, but nobody has run `logtui` on it yet. The release workflow builds it and runs the tests there.
+- Windows is not supported. The tests do not pass there, and `logtui` cannot detect log rotation on Windows.
 - A terminal with ANSI color support.
 
 ## Build and install
@@ -30,9 +28,8 @@ To install it, run `cargo install --path .`. Cargo puts the binary in `~/.cargo/
 
 | Platform | Target | Linking |
 |---|---|---|
-| Linux | `x86_64-unknown-linux-musl`, `aarch64-unknown-linux-musl` | Fully static. No shared libraries. |
-| Windows | `x86_64-pc-windows-msvc` | The C runtime is linked in (`.cargo/config.toml`). No Visual C++ redistributable is needed. |
-| macOS | `x86_64-apple-darwin`, `aarch64-apple-darwin` | Dynamic against the system library. macOS does not allow a static executable. |
+| Linux | `x86_64-unknown-linux-musl` | Fully static. No shared libraries. |
+| macOS | `aarch64-apple-darwin` (Apple Silicon) | Dynamic against the system library. macOS does not allow a static executable. |
 
 On Linux, install the target once, then build:
 
@@ -48,7 +45,7 @@ cargo install --locked cargo-about --features cli
 cargo about generate about.hbs > THIRD-PARTY-NOTICES.txt
 ```
 
-Build the macOS and Windows binaries on those systems. Cross-compiling needs a linker for the target. The workflow in `.github/workflows/release.yml` does this: it builds every target on a matching runner, runs the tests, and attaches the archives to a GitHub release when you push a tag such as `v0.1.0`.
+Build the macOS binaries on a Mac. Cross-compiling needs a linker for the target. The workflow in `.github/workflows/release.yml` does this: it builds every target on a matching runner, runs the tests, and attaches the archives to a GitHub release when you push a tag such as `v0.1.0`.
 
 ## Run
 

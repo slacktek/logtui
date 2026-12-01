@@ -4,8 +4,8 @@
 # Usage: scripts/release.sh [target ...]
 # With no argument it builds for this machine (musl on Linux, so the binary is static).
 # Each target needs its rust-std installed: rustup target add <target>
-# Cross-compiling to macOS or Windows needs a linker for that target, so build
-# those on their own OS (the GitHub workflow does that).
+# Cross-compiling to macOS needs a linker for that target, so build it on a Mac
+# (the GitHub workflow does that).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -31,18 +31,9 @@ for target in "$@"; do
     stage=$(mktemp -d)
     mkdir "$stage/$pack"
     cp README.md LICENSE THIRD-PARTY-NOTICES.txt "$stage/$pack/"
-    case "$target" in
-        *windows*)
-            cp "$dir/$name.exe" "$stage/$pack/"
-            (cd "$stage" && zip -qr "$OLDPWD/dist/$pack.zip" "$pack")
-            out="dist/$pack.zip"
-            ;;
-        *)
-            cp "$dir/$name" "$stage/$pack/"
-            tar -C "$stage" -czf "dist/$pack.tar.gz" "$pack"
-            out="dist/$pack.tar.gz"
-            ;;
-    esac
+    cp "$dir/$name" "$stage/$pack/"
+    tar -C "$stage" -czf "dist/$pack.tar.gz" "$pack"
+    out="dist/$pack.tar.gz"
     rm -rf "$stage"
     echo "    $out"
 done
