@@ -1,3 +1,5 @@
+[![release](https://github.com/slacktek/logtui/actions/workflows/release.yml/badge.svg?event=release)](https://github.com/slacktek/logtui/actions/workflows/release.yml)
+
 # logtui
 
 `logtui` follows several log files in one terminal window. It filters the lines as you type. You can show, hide, add and remove each file at any time.
