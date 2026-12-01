@@ -396,6 +396,8 @@ mod tests {
         assert_eq!(lines(&rx), ["c"]);
     }
 
+    // rotation detection needs inode numbers, which we only have on Unix
+    #[cfg(unix)]
     #[test]
     fn follows_rotated_file() {
         let dir = tempfile::tempdir().unwrap();

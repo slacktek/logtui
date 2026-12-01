@@ -1277,6 +1277,7 @@ mod tests {
         // nothing changed, so no rewrite
         assert!(config_text(&cfg).contains("# saved"));
 
+        #[cfg_attr(not(unix), allow(unused_mut))]
         let mut args = vec![log.clone(), other.clone()];
         #[cfg(unix)]
         {
@@ -1449,7 +1450,7 @@ mod tests {
         press(&mut a, KeyCode::Enter); // c.log
         assert_eq!(
             config_paths(&cfg),
-            [files.path().join("sub/c.log").to_string_lossy()]
+            [files.path().join("sub").join("c.log").to_string_lossy()]
         );
         // going up lands on "sub"
         press(&mut a, KeyCode::Left);

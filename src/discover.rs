@@ -146,7 +146,13 @@ mod tests {
     fn names(d: &Discovery, root: &std::path::Path) -> Vec<String> {
         d.files
             .iter()
-            .map(|p| p.strip_prefix(root).unwrap().to_string_lossy().into_owned())
+            .map(|p| {
+                // forward slashes, so the expected values read the same on Windows
+                p.strip_prefix(root)
+                    .unwrap()
+                    .to_string_lossy()
+                    .replace('\\', "/")
+            })
             .collect()
     }
 

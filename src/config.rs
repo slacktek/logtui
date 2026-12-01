@@ -180,6 +180,12 @@ impl Config {
 mod tests {
     use super::*;
 
+    // `/var/log/x` has no drive letter on Windows, so compare against what
+    // `absolute` makes of it
+    fn abs(path: &str) -> PathBuf {
+        absolute(Path::new(path))
+    }
+
     #[test]
     fn default_path_is_next_to_the_binary() {
         let p = default_path();
@@ -199,13 +205,7 @@ mod tests {
         .unwrap();
         let (c, warn) = Config::load(p);
         assert!(warn.is_none());
-        assert_eq!(
-            c.files(),
-            [
-                PathBuf::from("/var/log/a.log"),
-                PathBuf::from("/var/log/b.log")
-            ]
-        );
+        assert_eq!(c.files(), [abs("/var/log/a.log"), abs("/var/log/b.log")]);
         assert!(!c.is_dirty());
     }
 
@@ -218,13 +218,7 @@ mod tests {
         fs::write(&p, bytes).unwrap();
         let (c, warn) = Config::load(p);
         assert!(warn.is_none());
-        assert_eq!(
-            c.files(),
-            [
-                PathBuf::from("/var/log/a.log"),
-                PathBuf::from("/var/log/café.log")
-            ]
-        );
+        assert_eq!(c.files(), [abs("/var/log/a.log"), abs("/var/log/café.log")]);
     }
 
     #[test]
@@ -233,13 +227,7 @@ mod tests {
         let p = dir.path().join("logtui.conf");
         fs::write(&p, b"\xef\xbb\xbf/var/log/a.log\r\n/var/log/b.log\r\n").unwrap();
         let (c, _) = Config::load(p);
-        assert_eq!(
-            c.files(),
-            [
-                PathBuf::from("/var/log/a.log"),
-                PathBuf::from("/var/log/b.log")
-            ]
-        );
+        assert_eq!(c.files(), [abs("/var/log/a.log"), abs("/var/log/b.log")]);
     }
 
     #[test]
@@ -250,7 +238,10 @@ mod tests {
         let (c, _) = Config::load(p);
         assert_eq!(
             c.files(),
-            [dir.path().join("app.log"), dir.path().join("sub/db.log")]
+            [
+                dir.path().join("app.log"),
+                dir.path().join("sub").join("db.log")
+            ]
         );
     }
 
@@ -288,7 +279,7 @@ mod tests {
         assert!(!c.is_dirty());
         assert!(!dir.path().join("logtui.conf.tmp").exists());
         let (c2, _) = Config::load(p);
-        assert_eq!(c2.files(), [PathBuf::from("/var/log/x.log")]);
+        assert_eq!(c2.files(), [abs("/var/log/x.log")]);
     }
 
     #[test]
@@ -316,7 +307,7 @@ mod tests {
         c.add("/var/log/b.log".into());
         assert!(c.remove(Path::new("/var/log/a.log")));
         assert!(!c.remove(Path::new("/var/log/a.log")));
-        assert_eq!(c.files(), [PathBuf::from("/var/log/b.log")]);
+        assert_eq!(c.files(), [abs("/var/log/b.log")]);
     }
 
     #[test]
