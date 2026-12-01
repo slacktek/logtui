@@ -1,0 +1,5 @@
+# Link the C runtime statically on Windows (MSVC), so the .exe needs no
+# Visual C++ redistributable. Linux gets a static binary from the musl target.
+# macOS cannot link libSystem statically.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]

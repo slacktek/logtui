@@ -1,0 +1,25 @@
+[package]
+name = "logtui"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+description = "Follow several log files in a terminal UI with live filtering"
+readme = "README.md"
+license = "MIT"
+publish = false
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+ratatui = "0.30"
+regex = "1"
+unicode-width = "0.2"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
