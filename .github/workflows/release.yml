@@ -46,7 +46,7 @@ jobs:
             cp README.md LICENSE THIRD-PARTY-NOTICES.txt target/${{ matrix.target }}/release/logtui.exe dist/$p/
             (cd dist && 7z a -tzip $p.zip $p > /dev/null && rm -r $p)
           else
-            scripts/release.sh ${{ matrix.target }}
+            bash scripts/release.sh ${{ matrix.target }}
           fi
       - uses: actions/upload-artifact@v4
         with:
