@@ -1,4 +1,4 @@
-[![release](https://github.com/slacktek/logtui/actions/workflows/release.yml/badge.svg?event=release)](https://github.com/slacktek/logtui/actions/workflows/release.yml)
+[![release](https://github.com/slacktek/logtui/actions/workflows/release.yml/badge.svg)](https://github.com/slacktek/logtui/actions/workflows/release.yml)
 
 # logtui
 
